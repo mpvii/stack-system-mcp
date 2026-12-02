@@ -1,0 +1,14 @@
+# Raw account data captured while tuning tools. Never commit this directory.
+samples/
+*.har
+storage_state.json
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
