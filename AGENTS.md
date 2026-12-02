@@ -25,10 +25,11 @@ Also never call:
   `ts2_postWhsScore`, `ts2_requestGolferProductAccess` and the other
   `ts2_*` verbs that are not reads.
 
-The allowed callables are exactly those used in `service.py`:
-`ts2_verifyAccess`, `ts2_getHomeMetrics`, `ts2_getStatsHomeStats`,
-`ts2_calcProgramStats`, `ts2_calcLifetimeShareStats`,
-`ts2_calcBaselineShareStats`, `ts2_getCheckpoint`, `ts2_getTemplates`.
+The allowed callables are exactly those used in `service.py`, and the boundary
+is enforced by `client.ALLOWED_CALLS`: `ts2_verifyAccess`, `ts2_getHomeMetrics`,
+`ts2_getStatsHomeStats`, `ts2_calcProgramStats`, `ts2_calcLifetimeShareStats`,
+`ts2_calcBaselineShareStats`, `ts2_getCheckpoint`, `ts2_getTemplates`. Adding a
+new read means adding it in both places, with a test.
 
 Firestore access is `GET` only, for `users/{uid}` and `profiles/{activeProfileId}`.
 

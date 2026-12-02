@@ -43,6 +43,22 @@ class StackError(RuntimeError):
 
 Persist = Callable[[dict], None]
 
+# The read-only boundary. A callable that is not on this list cannot be reached
+# from this package, even if someone adds a service function by mistake. The
+# next-session callable is deliberately absent: it materialises a session.
+ALLOWED_CALLS = frozenset(
+    {
+        "ts2_verifyAccess",
+        "ts2_getHomeMetrics",
+        "ts2_getStatsHomeStats",
+        "ts2_calcProgramStats",
+        "ts2_calcLifetimeShareStats",
+        "ts2_calcBaselineShareStats",
+        "ts2_getCheckpoint",
+        "ts2_getTemplates",
+    }
+)
+
 
 def _default_persist(blob: dict) -> None:
     keychain.save_blob(blob)
@@ -90,8 +106,8 @@ class StackClient:
 
     def call(self, name: str, data: dict | None = None) -> Any:
         """Call one Firebase callable function and return its ``result``."""
-        if not name.startswith("ts2_"):
-            raise StackError(f"unknown function {name!r}")
+        if name not in ALLOWED_CALLS:
+            raise StackError(f"refusing to call {name!r}: it is not a read-only tool")
 
         last: httpx.Response | None = None
         for attempt in (0, 1):

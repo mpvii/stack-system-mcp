@@ -71,9 +71,20 @@ def test_call_reports_a_dead_session_after_two_401s(monkeypatch) -> None:
         _client(handler).call("ts2_verifyAccess")
 
 
-def test_call_rejects_unknown_functions() -> None:
-    with pytest.raises(StackError):
-        _client(lambda request: httpx.Response(500)).call("deleteEverything")
+def test_call_refuses_a_write_even_with_a_valid_prefix() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:  # pragma: no cover - must not run
+        raise AssertionError("a non-read callable must not reach the network")
+
+    with pytest.raises(StackError, match="read-only"):
+        _client(handler).call("ts2_deleteProgram")
+
+
+def test_the_allow_list_excludes_the_next_session_callable() -> None:
+    from stack_system_mcp.client import ALLOWED_CALLS
+
+    assert "ts2_nextActiveProgramSession" not in ALLOWED_CALLS
+    assert "ts2_ensureLegacyDataMigrated" not in ALLOWED_CALLS
+    assert "ts2_verifyAccess" in ALLOWED_CALLS
 
 
 def test_document_decodes_fields_and_id() -> None:

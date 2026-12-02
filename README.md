@@ -94,7 +94,8 @@ materialises a session before the user has swung; calling it would be a write.
    refreshed blob goes back to the Keychain.
 3. `client.py` calls the app's Firebase callable functions (`ts2_*`) and reads
    Firestore documents (`users/{uid}`, `profiles/{activeProfileId}`) as the
-   signed-in user.
+   signed-in user. `ALLOWED_CALLS` is the read-only boundary: any callable not on
+   that list is refused before a request is made.
 4. `parse.py` turns the payloads into the small dictionaries the tools return;
    `service.py` wires one function per tool.
 
